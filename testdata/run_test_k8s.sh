@@ -5,6 +5,7 @@ set -ex
 sudo docker cp ./ptcpdump kind-control-plane:/
 sudo docker cp ./testdata/test_k8s.yaml kind-control-plane:/
 sudo docker cp ./testdata/test_k8s.sh kind-control-plane:/
+sudo docker cp ./testdata/wait_capture.sh kind-control-plane:/
 if [ -n "${GOCOVERDIR}" ]; then
   sudo docker exec kind-control-plane sh -c "mkdir -p ${GOCOVERDIR}"
 fi
