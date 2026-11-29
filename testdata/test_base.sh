@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_base.pcapng"
@@ -11,8 +13,8 @@ RNAME="${FILE_PREFIX}_base.read.txt"
 
 function test_ptcpdump() {
   timeout 30s ${CMD} -c 1 -s 0 -nnn -v -i any ${PTCPDUMP_EXTRA_ARGS} --print -w "${FNAME}"  \
-    'dst host 1.1.1.1 and tcp[tcpflags] = tcp-syn' | tee "${LNAME}" &
-  sleep 10
+    'dst host 1.1.1.1 and tcp[tcpflags] = tcp-syn' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   curl -m 10 1.1.1.1 &>/dev/null || true
   wait
 

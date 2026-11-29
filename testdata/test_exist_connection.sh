@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_exist_connection.pcapng"
@@ -11,8 +13,8 @@ RNAME="${FILE_PREFIX}_exist_connection.read.txt"
 
 function test_ptcpdump() {
   timeout 30s ${CMD} -c 10 ${PTCPDUMP_EXTRA_ARGS} -i any -v --print -w "${FNAME}" \
-      'port 22' | tee "${LNAME}" &
-  sleep 10
+      'port 22' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   echo foo
   echo bar
   echo foobar

@@ -2,8 +2,11 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
+LNAME="${FILE_PREFIX}_rotate.log"
 
 
 function test_ptcpdump() {
@@ -20,8 +23,8 @@ function test_ptcpdump() {
   ) | nc -l -p 8087 &
 
   timeout 20s ${CMD} -C 1kb ${PTCPDUMP_EXTRA_ARGS} -i any -w "${FNAME}" \
-    'port 8087 and host 127.0.0.1' &
-  sleep 10
+    'port 8087 and host 127.0.0.1' 2>"${LNAME}" &
+  wait_capture_ready "${LNAME}"
   curl -m 30 --retry 2 --retry-all-errors http://127.0.0.1:8087 &>/dev/null || true
   wait
   ls -lh ${FNAME}* |head

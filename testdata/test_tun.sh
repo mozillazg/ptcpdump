@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 NS_NAME="tun_test_ns"
 TUN_DEV="tun0"
 LOCAL_IP="10.8.0.1"
@@ -47,10 +49,10 @@ setup_tun() {
 test_tun() {
     echo "--- [STEP 4] Starting packet capture in the background ---"
     sudo timeout 60s ${CMD} -c 4 -i any ${PTCPDUMP_EXTRA_ARGS} --netns $NS_NAME -v --print -w "${FNAME}" \
-                                        "icmp and host $PEER_IP" | tee "${LNAME}" &
+                                        "icmp and host $PEER_IP" 2>&1 | tee "${LNAME}" &
     PTCPDUMP_PID=$!
     echo "tcpdump started with PID $PTCPDUMP_PID. Capturing packets on '$TUN_DEV'."
-    sleep 20
+    wait_capture_ready "${LNAME}"
 
     echo "--- [STEP 5] Generating test traffic with ping ---"
     echo "Pinging peer address $PEER_IP. This is expected to fail as there's no listener."

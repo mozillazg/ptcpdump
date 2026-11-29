@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 TEST_YAML="$2"
 FILE_PREFIX="/tmp/ptcpdump"
@@ -11,8 +13,8 @@ RNAME="${FILE_PREFIX}_k8s.read.txt"
 
 function test_ptcpdump() {
   timeout 120s ${CMD} -i any -c 10 --print -w "${FNAME}" --oneline -v \
-    'host 1.1.1.1' -w "${FNAME}" | tee "${LNAME}" &
-  sleep 10
+    'host 1.1.1.1' -w "${FNAME}" 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
 
   kubectl delete -f "${TEST_YAML}" || true
   kubectl apply -f "${TEST_YAML}" 

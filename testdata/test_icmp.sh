@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_icmp.pcapng"
@@ -11,8 +13,8 @@ RNAME="${FILE_PREFIX}_icmp.read.txt"
 
 function test_ptcpdump() {
   timeout 30s ${CMD} -c 2 -i any --print -v -w "${FNAME}" \
-	  'icmp and host 1.1.1.1' | tee "${LNAME}" &
-  sleep 10
+	  'icmp and host 1.1.1.1' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   ping -w 10 -c 2 1.1.1.1 &>/dev/null || true
   wait
 

@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_btf_layout_header.pcapng"
@@ -52,7 +54,7 @@ function build_btf_with_layout_header() {
 function test_ptcpdump() {
   timeout 30s ${CMD} -c 2 -i lo ${PTCPDUMP_EXTRA_ARGS} --kernel-btf "${BTF_DST}" -v --print -w "${FNAME}" \
       'icmp and host 127.0.0.1' 2>&1 | tee "${LNAME}" &
-  sleep 10
+  wait_capture_ready "${LNAME}"
   ping -c 1 127.0.0.1 &>/dev/null || true
   wait
 
