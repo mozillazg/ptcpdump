@@ -43,4 +43,4 @@ ICMP 没有端口，echo id 由应用选择，所以常规的 flow map 无法在
 
 它们会显示为不带 `Process` 元数据；使用 `--pname` / `--pid` 时，因为这些过滤在 eBPF 程序里执行，这些报文会被丢弃。
 
-如果这类报文所在的设备和另一个 netns 里的设备 ifindex 相同，输出里的网卡名可能指向错误的 netns；该问题只影响没有进程信息的报文。
+这类报文没有 netns 信息，ptcpdump 会在**实际 attach 的设备**里按 ifindex 解析网卡名，因此另一个 netns 里 ifindex 相同的设备不会串到输出里。
