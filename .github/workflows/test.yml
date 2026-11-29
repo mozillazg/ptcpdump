@@ -530,6 +530,9 @@ jobs:
 
             bash /host/testdata/test_arp.sh /host/ptcpdump/ptcpdump
             bash /host/testdata/test_icmp.sh /host/ptcpdump/ptcpdump
+            if [ "${{ matrix.backend }}" != "socket-filter" ]; then
+              bash /host/testdata/test_icmp_pid.sh /host/ptcpdump/ptcpdump
+            fi
 
       - name: Test tun interface
         if: env.RUN_TUN == 'true'

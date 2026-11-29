@@ -35,6 +35,7 @@ const (
 	bpf_no_tracingMapPtcpdumpGoKeylogEventTmp                  = "ptcpdump_go_keylog_event_tmp"
 	bpf_no_tracingMapPtcpdumpGoKeylogEvents                    = "ptcpdump_go_keylog_events"
 	bpf_no_tracingMapPtcpdumpGoKeylogEventsRingbuf             = "ptcpdump_go_keylog_events_ringbuf"
+	bpf_no_tracingMapPtcpdumpIcmpPidMap                        = "ptcpdump_icmp_pid_map"
 	bpf_no_tracingMapPtcpdumpPacketEventStack                  = "ptcpdump_packet_event_stack"
 	bpf_no_tracingMapPtcpdumpPacketEvents                      = "ptcpdump_packet_events"
 	bpf_no_tracingMapPtcpdumpPacketEventsRingbuf               = "ptcpdump_packet_events_ringbuf"
@@ -186,6 +187,7 @@ type bpf_no_tracingMapSpecs struct {
 	PtcpdumpGoKeylogEventTmp          *ebpf.MapSpec `ebpf:"ptcpdump_go_keylog_event_tmp"`
 	PtcpdumpGoKeylogEvents            *ebpf.MapSpec `ebpf:"ptcpdump_go_keylog_events"`
 	PtcpdumpGoKeylogEventsRingbuf     *ebpf.MapSpec `ebpf:"ptcpdump_go_keylog_events_ringbuf"`
+	PtcpdumpIcmpPidMap                *ebpf.MapSpec `ebpf:"ptcpdump_icmp_pid_map"`
 	PtcpdumpPacketEventStack          *ebpf.MapSpec `ebpf:"ptcpdump_packet_event_stack"`
 	PtcpdumpPacketEvents              *ebpf.MapSpec `ebpf:"ptcpdump_packet_events"`
 	PtcpdumpPacketEventsRingbuf       *ebpf.MapSpec `ebpf:"ptcpdump_packet_events_ringbuf"`
@@ -249,6 +251,7 @@ type bpf_no_tracingMaps struct {
 	PtcpdumpGoKeylogEventTmp          *ebpf.Map `ebpf:"ptcpdump_go_keylog_event_tmp"`
 	PtcpdumpGoKeylogEvents            *ebpf.Map `ebpf:"ptcpdump_go_keylog_events"`
 	PtcpdumpGoKeylogEventsRingbuf     *ebpf.Map `ebpf:"ptcpdump_go_keylog_events_ringbuf"`
+	PtcpdumpIcmpPidMap                *ebpf.Map `ebpf:"ptcpdump_icmp_pid_map"`
 	PtcpdumpPacketEventStack          *ebpf.Map `ebpf:"ptcpdump_packet_event_stack"`
 	PtcpdumpPacketEvents              *ebpf.Map `ebpf:"ptcpdump_packet_events"`
 	PtcpdumpPacketEventsRingbuf       *ebpf.Map `ebpf:"ptcpdump_packet_events_ringbuf"`
@@ -277,6 +280,7 @@ func (m *bpf_no_tracingMaps) Close() error {
 		m.PtcpdumpGoKeylogEventTmp,
 		m.PtcpdumpGoKeylogEvents,
 		m.PtcpdumpGoKeylogEventsRingbuf,
+		m.PtcpdumpIcmpPidMap,
 		m.PtcpdumpPacketEventStack,
 		m.PtcpdumpPacketEvents,
 		m.PtcpdumpPacketEventsRingbuf,

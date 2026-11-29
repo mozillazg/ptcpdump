@@ -135,6 +135,9 @@ jobs:
           command: |
             sudo PTCPDUMP_EXTRA_ARGS="${PTCPDUMP_EXTRA_ARGS}" bash testdata/test_arp.sh ./ptcpdump
             sudo PTCPDUMP_EXTRA_ARGS="${PTCPDUMP_EXTRA_ARGS}" bash testdata/test_icmp.sh ./ptcpdump
+            if [ "<< parameters.backend >>" != 'socket-filter' ]; then
+              sudo PTCPDUMP_EXTRA_ARGS="${PTCPDUMP_EXTRA_ARGS}" bash testdata/test_icmp_pid.sh ./ptcpdump
+            fi
 
       - run:
           name: e2e (test sub-program)
