@@ -69,6 +69,13 @@ type BpfGoKeylogEventT struct {
 	SecretLen       uint8
 }
 
+type BpfIcmpPidKeyT struct {
+	_     structs.HostLayout
+	Saddr [2]uint64
+	Id    uint16
+	Pad   [3]uint16
+}
+
 type BpfMountEventT struct {
 	_    structs.HostLayout
 	Fs   [8]int8
@@ -167,6 +174,7 @@ const (
 	BpfMapPtcpdumpGoKeylogEventTmp                  = "ptcpdump_go_keylog_event_tmp"
 	BpfMapPtcpdumpGoKeylogEvents                    = "ptcpdump_go_keylog_events"
 	BpfMapPtcpdumpGoKeylogEventsRingbuf             = "ptcpdump_go_keylog_events_ringbuf"
+	BpfMapPtcpdumpIcmpPidMap                        = "ptcpdump_icmp_pid_map"
 	BpfMapPtcpdumpPacketEventStack                  = "ptcpdump_packet_event_stack"
 	BpfMapPtcpdumpPacketEvents                      = "ptcpdump_packet_events"
 	BpfMapPtcpdumpPacketEventsRingbuf               = "ptcpdump_packet_events_ringbuf"
@@ -350,6 +358,7 @@ type BpfMapSpecs struct {
 	PtcpdumpGoKeylogEventTmp          *ebpf.MapSpec `ebpf:"ptcpdump_go_keylog_event_tmp"`
 	PtcpdumpGoKeylogEvents            *ebpf.MapSpec `ebpf:"ptcpdump_go_keylog_events"`
 	PtcpdumpGoKeylogEventsRingbuf     *ebpf.MapSpec `ebpf:"ptcpdump_go_keylog_events_ringbuf"`
+	PtcpdumpIcmpPidMap                *ebpf.MapSpec `ebpf:"ptcpdump_icmp_pid_map"`
 	PtcpdumpPacketEventStack          *ebpf.MapSpec `ebpf:"ptcpdump_packet_event_stack"`
 	PtcpdumpPacketEvents              *ebpf.MapSpec `ebpf:"ptcpdump_packet_events"`
 	PtcpdumpPacketEventsRingbuf       *ebpf.MapSpec `ebpf:"ptcpdump_packet_events_ringbuf"`
@@ -413,6 +422,7 @@ type BpfMaps struct {
 	PtcpdumpGoKeylogEventTmp          *ebpf.Map `ebpf:"ptcpdump_go_keylog_event_tmp"`
 	PtcpdumpGoKeylogEvents            *ebpf.Map `ebpf:"ptcpdump_go_keylog_events"`
 	PtcpdumpGoKeylogEventsRingbuf     *ebpf.Map `ebpf:"ptcpdump_go_keylog_events_ringbuf"`
+	PtcpdumpIcmpPidMap                *ebpf.Map `ebpf:"ptcpdump_icmp_pid_map"`
 	PtcpdumpPacketEventStack          *ebpf.Map `ebpf:"ptcpdump_packet_event_stack"`
 	PtcpdumpPacketEvents              *ebpf.Map `ebpf:"ptcpdump_packet_events"`
 	PtcpdumpPacketEventsRingbuf       *ebpf.Map `ebpf:"ptcpdump_packet_events_ringbuf"`
@@ -441,6 +451,7 @@ func (m *BpfMaps) Close() error {
 		m.PtcpdumpGoKeylogEventTmp,
 		m.PtcpdumpGoKeylogEvents,
 		m.PtcpdumpGoKeylogEventsRingbuf,
+		m.PtcpdumpIcmpPidMap,
 		m.PtcpdumpPacketEventStack,
 		m.PtcpdumpPacketEvents,
 		m.PtcpdumpPacketEventsRingbuf,

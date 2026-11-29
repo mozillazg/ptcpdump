@@ -124,6 +124,64 @@ static __always_inline void fallback_pid_meta(struct process_meta_t *meta) {
     return;
 }
 
+#ifndef LEGACY_KERNEL
+static __always_inline bool is_icmp_echo_request(struct packet_meta_t *meta) {
+    switch (meta->l3.protocol) {
+    case IPPROTO_ICMP:
+        return meta->l4.icmp_type == ICMP_ECHO;
+    case IPPROTO_ICMPV6:
+        return meta->l4.icmp_type == ICMPV6_ECHO_REQUEST;
+    default:
+        return false;
+    }
+}
+
+static __always_inline bool is_icmp_echo_reply(struct packet_meta_t *meta) {
+    switch (meta->l3.protocol) {
+    case IPPROTO_ICMP:
+        return meta->l4.icmp_type == ICMP_ECHOREPLY;
+    case IPPROTO_ICMPV6:
+        return meta->l4.icmp_type == ICMPV6_ECHO_REPLY;
+    default:
+        return false;
+    }
+}
+
+// Note: the socket-filter backend captures egress packets through
+// dev_queue_xmit_nit(), where the cloned skb has no socket context, so the
+// echo id cannot be associated with a process there. ICMP ingress attribution
+// therefore only works for the tc/tcx, cgroup-skb and tp_btf backends.
+static __always_inline void store_icmp_echo_pid(struct packet_meta_t *meta, struct process_meta_t *pid_meta) {
+    if (pid_meta->pid == 0 || meta->l4.sport == 0 || !is_icmp_echo_request(meta)) {
+        return;
+    }
+    struct icmp_pid_key_t key = {0};
+    key.saddr[0] = meta->l3.saddr[0];
+    key.saddr[1] = meta->l3.saddr[1];
+    key.id = meta->l4.sport;
+    bpf_map_update_elem(&ptcpdump_icmp_pid_map, &key, pid_meta, BPF_ANY);
+}
+
+static __always_inline struct process_meta_t *lookup_icmp_echo_pid(struct packet_meta_t *meta) {
+    if (meta->l4.sport == 0 || !is_icmp_echo_reply(meta)) {
+        return NULL;
+    }
+    struct icmp_pid_key_t key = {0};
+    key.id = meta->l4.sport;
+    // the local address is the destination of the echo reply
+    key.saddr[0] = meta->l3.daddr[0];
+    key.saddr[1] = meta->l3.daddr[1];
+    struct process_meta_t *value = bpf_map_lookup_elem(&ptcpdump_icmp_pid_map, &key);
+    if (value) {
+        return value;
+    }
+    key.saddr[0] = meta->l3.saddr[0];
+    key.saddr[1] = meta->l3.saddr[1];
+    return bpf_map_lookup_elem(&ptcpdump_icmp_pid_map, &key);
+}
+
+#endif /* LEGACY_KERNEL */
+
 static __always_inline int fill_packet_event_meta(struct __sk_buff *skb, bool cgroup_skb, bool l2,
                                                   struct packet_event_meta_t *event_meta, bool egress) {
     struct process_meta_t *pid_meta = &event_meta->process;
@@ -173,6 +231,9 @@ static __always_inline int fill_packet_event_meta(struct __sk_buff *skb, bool cg
             struct process_meta_t *value = bpf_map_lookup_elem(&ptcpdump_sock_cookie_pid_map, &cookie);
             if (value) {
                 clone_process_meta(value, pid_meta);
+#ifndef LEGACY_KERNEL
+                store_icmp_echo_pid(&packet_meta, pid_meta);
+#endif
                 return 0;
             }
         } else {
@@ -181,6 +242,16 @@ static __always_inline int fill_packet_event_meta(struct __sk_buff *skb, bool cg
             } else {
                 // debug_log("[ptcpdump] tc ingress: bpf_get_socket_cookie failed\n");
             }
+        }
+    }
+#endif
+
+#ifndef LEGACY_KERNEL
+    if (!egress) {
+        struct process_meta_t *icmp_value = lookup_icmp_echo_pid(&packet_meta);
+        if (icmp_value) {
+            clone_process_meta(icmp_value, pid_meta);
+            return 0;
         }
     }
 #endif
@@ -238,6 +309,9 @@ static __always_inline int fill_packet_event_meta(struct __sk_buff *skb, bool cg
                     // debug_log("[ptcpdump][tc] got %pI4 %d -> %pI4\n", &flow.saddr[0],
                     // flow.sport, &flow.daddr[0]);
                     clone_process_meta(value, pid_meta);
+#ifndef LEGACY_KERNEL
+                    store_icmp_echo_pid(&packet_meta, pid_meta);
+#endif
                     return 0;
                 } else if (have_pid_filter) {
                     // debug_log("[ptcpdump][tc], ptcpdump_flow_pid_map is empty\n");
@@ -545,6 +619,7 @@ static __always_inline int fill_packet_event_meta_from_sk_buff(struct sk_buff *s
         struct process_meta_t *value = bpf_map_lookup_elem(&ptcpdump_sock_cookie_pid_map, &cookie);
         if (value) {
             clone_process_meta(value, pid_meta);
+            store_icmp_echo_pid(&packet_meta, pid_meta);
             return 0;
         }
     } else {
@@ -552,6 +627,14 @@ static __always_inline int fill_packet_event_meta_from_sk_buff(struct sk_buff *s
             // debug_log("[ptcpdump] tp-btf egress: bpf_get_socket_cookie failed\n");
         } else {
             // debug_log("[ptcpdump] tp-btf ingress: bpf_get_socket_cookie failed\n");
+        }
+    }
+
+    if (!egress) {
+        struct process_meta_t *icmp_value = lookup_icmp_echo_pid(&packet_meta);
+        if (icmp_value) {
+            clone_process_meta(icmp_value, pid_meta);
+            return 0;
         }
     }
 
@@ -608,6 +691,7 @@ static __always_inline int fill_packet_event_meta_from_sk_buff(struct sk_buff *s
                     // debug_log("[ptcpdump][tp-btf] got %pI4 %d -> %pI4\n", &flow.saddr[0],
                     // flow.sport, &flow.daddr[0]);
                     clone_process_meta(value, pid_meta);
+                    store_icmp_echo_pid(&packet_meta, pid_meta);
                     return 0;
                 } else if (have_pid_filter) {
                     // debug_log("[ptcpdump][tp-btf], ptcpdump_flow_pid_map is empty\n");

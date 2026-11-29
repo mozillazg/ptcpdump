@@ -32,6 +32,22 @@ struct {
     __type(value, struct process_meta_t);
 } ptcpdump_flow_pid_map SEC(".maps");
 
+// ICMP echo requests are remembered by (local address, echo id) so the echo
+// reply can be attributed on ingress (ICMP has no ports and the echo id is
+// chosen by the application, not exposed on the socket)
+struct icmp_pid_key_t {
+    u64 saddr[2];
+    u16 id;
+    u16 _pad[3];
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 4096);
+    __type(key, struct icmp_pid_key_t);
+    __type(value, struct process_meta_t);
+} ptcpdump_icmp_pid_map SEC(".maps");
+
 #ifndef NO_CGROUP_PROG
 static __always_inline int store_socket_cookie_process_info(u64 cookie, bool overwrite) {
     if (cookie <= 0) {

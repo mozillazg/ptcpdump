@@ -22,6 +22,19 @@
 #define AF_INET 2
 #define AF_INET6 10
 
+#define ICMP_ECHOREPLY 0
+#define ICMP_ECHO 8
+#define ICMPV6_ECHO_REQUEST 128
+#define ICMPV6_ECHO_REPLY 129
+
+struct icmp_hdr_t {
+    u8 type;
+    u8 code;
+    u16 checksum;
+    u16 id;
+    u16 sequence;
+};
+
 struct l2_t {
     u16 h_protocol; /* next layer protocol */
 };
@@ -35,6 +48,7 @@ struct l3_t {
 struct l4_t {
     u16 sport;
     u16 dport;
+    u8 icmp_type;
 };
 
 struct packet_meta_t {
@@ -144,18 +158,27 @@ static __always_inline int parse_skb_l3(struct __sk_buff *skb, u16 protocol, str
 
 static __always_inline int parse_skb_l4(struct __sk_buff *skb, u8 protocol, struct l4_t *l4, u32 *offset) {
     switch (protocol) {
-        //    case IPPROTO_ICMP: {
-        //        l4->sport = 0;
-        //        l4->dport = 0;
-        //        *offset += sizeof(struct icmphdr);
-        //        return 0;
-        //     }
-        //    case IPPROTO_ICMPV6: {
-        //        l4->sport = 0;
-        //        l4->dport = 0;
-        //        *offset += sizeof(struct icmp6hdr);
-        //        return 0;
-        //     }
+#ifndef LEGACY_KERNEL
+    case IPPROTO_ICMP:
+    case IPPROTO_ICMPV6: {
+        struct icmp_hdr_t icmp_hdr = {0};
+        if (bpf_skb_load_bytes(skb, *offset, &icmp_hdr, sizeof(icmp_hdr)) < 0) {
+            // debug_log("parse_skb_l4 4 failed:\n");
+            return -1;
+        }
+        l4->icmp_type = icmp_hdr.type;
+        // ICMP has no ports; use the echo id as the flow key so the echo reply
+        // can be matched against the request (see ptcpdump.c)
+        if ((protocol == IPPROTO_ICMP && (icmp_hdr.type == ICMP_ECHO || icmp_hdr.type == ICMP_ECHOREPLY)) ||
+            (protocol == IPPROTO_ICMPV6 &&
+             (icmp_hdr.type == ICMPV6_ECHO_REQUEST || icmp_hdr.type == ICMPV6_ECHO_REPLY))) {
+            l4->sport = bpf_ntohs(icmp_hdr.id);
+            l4->dport = l4->sport;
+        }
+        *offset += sizeof(icmp_hdr);
+        return 0;
+    }
+#endif /* LEGACY_KERNEL */
     case IPPROTO_TCP: {
         struct tcphdr tcp_hdr;
         if (bpf_skb_load_bytes(skb, *offset, &tcp_hdr, sizeof(struct tcphdr)) < 0) {
@@ -366,6 +389,21 @@ static __always_inline int parse_skb_buff_meta(struct sk_buff *skb, struct packe
         break;
     }
 #endif /* SUPPORT_SCTP */
+    case IPPROTO_ICMP:
+    case IPPROTO_ICMPV6: {
+        struct icmp_hdr_t icmp_hdr = {0};
+        if (bpf_probe_read_kernel(&icmp_hdr, sizeof(icmp_hdr), skb_head + l4_offset) == 0) {
+            meta->l4.icmp_type = icmp_hdr.type;
+            if ((meta->l3.protocol == IPPROTO_ICMP &&
+                 (icmp_hdr.type == ICMP_ECHO || icmp_hdr.type == ICMP_ECHOREPLY)) ||
+                (meta->l3.protocol == IPPROTO_ICMPV6 &&
+                 (icmp_hdr.type == ICMPV6_ECHO_REQUEST || icmp_hdr.type == ICMPV6_ECHO_REPLY))) {
+                meta->l4.sport = bpf_ntohs(icmp_hdr.id);
+                meta->l4.dport = meta->l4.sport;
+            }
+        }
+        break;
+    }
     default: {
         //        debug_log("[ptcpdump][tp-btf] parse_skb_buff_meta: unknown l4 protocol %d\n", meta->l3.protocol);
         meta->l3.protocol = BPF_CORE_READ(skb, sk, sk_protocol);
