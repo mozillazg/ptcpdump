@@ -67,6 +67,6 @@ captured before the socket-side hooks have seen the socket.
 They are shown without `Process` metadata and are dropped when `--pname` or
 `--pid` is used, because those filters run in the eBPF programs.
 
-When such a packet is captured on a device that shares its ifindex with a
-device in another network namespace, the interface name in the output may point
-at the wrong namespace; this only happens for packets without process info.
+For such packets ptcpdump resolves the interface name among the devices it
+attached to, so a device in another network namespace that happens to share the
+ifindex doesn't leak into the output.

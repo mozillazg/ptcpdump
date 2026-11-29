@@ -18,6 +18,11 @@ import (
 type DeviceCache struct {
 	nscache  *NetNsCache
 	allLinks map[uint32][]net.Interface
+	// attached is the set of devices ptcpdump actually attaches to. It is
+	// used to resolve the device of an event whose network namespace is
+	// unknown (tc/cgroup events without process info) when the ifindex
+	// exists in several network namespaces.
+	attached map[uint32]map[int]bool
 	lock     sync.RWMutex
 }
 
@@ -27,6 +32,7 @@ func NewDeviceCache(nscache *NetNsCache) *DeviceCache {
 	return &DeviceCache{
 		nscache:  nscache,
 		allLinks: make(map[uint32][]net.Interface),
+		attached: make(map[uint32]map[int]bool),
 		lock:     sync.RWMutex{},
 	}
 }
@@ -91,7 +97,47 @@ func (d *DeviceCache) GetDevices(devNames []string, netNsPaths []string) (*types
 		}
 	}
 
+	for _, dev := range interfaces.Devs() {
+		d.markAttached(dev)
+	}
+
 	return interfaces, nil
+}
+
+// markAttached records a device ptcpdump attaches to. The devices are only
+// used to prefer the right one when an event doesn't carry a network
+// namespace and the ifindex exists in several namespaces.
+func (d *DeviceCache) markAttached(dev types.Device) {
+	if dev.NetNs == nil {
+		return
+	}
+	d.lock.Lock()
+	defer d.lock.Unlock()
+
+	inode := dev.NetNs.Inode()
+	if d.attached[inode] == nil {
+		d.attached[inode] = make(map[int]bool)
+	}
+	d.attached[inode][dev.Ifindex] = true
+}
+
+func (d *DeviceCache) deviceFromLinkLocked(inode uint32, ifindex int) (types.Device, bool) {
+	ns, err := d.nscache.Get(inode)
+	if err != nil {
+		return types.Device{}, false
+	}
+	for _, dev := range d.allLinks[inode] {
+		if dev.Index != ifindex {
+			continue
+		}
+		return types.Device{
+			Name:    dev.Name,
+			Ifindex: ifindex,
+			NoMac:   interfaceNoMac(dev),
+			NetNs:   ns,
+		}, true
+	}
+	return types.Device{}, false
 }
 
 func (d *DeviceCache) Add(netNsInode uint32, ifindex uint32, name string) {
@@ -170,6 +216,24 @@ func (d *DeviceCache) GetByKnownIfindex(ifindex int, netNsInode uint32) (types.D
 
 func (d *DeviceCache) getByKnownIfindexLocked(ifindex int, netNsInode uint32, onlyNetNs bool) (
 	types.Device, bool) {
+	// The event doesn't carry a network namespace: prefer the devices we
+	// actually attached to, then fall back to the deterministic order.
+	if !onlyNetNs && len(d.attached) > 0 {
+		inodes := make([]uint32, 0, len(d.attached))
+		for inode := range d.attached {
+			inodes = append(inodes, inode)
+		}
+		sort.Slice(inodes, func(i, j int) bool { return inodes[i] < inodes[j] })
+		for _, inode := range inodes {
+			if !d.attached[inode][ifindex] {
+				continue
+			}
+			if dev, ok := d.deviceFromLinkLocked(inode, ifindex); ok {
+				return dev, true
+			}
+		}
+	}
+
 	inodes := make([]uint32, 0, len(d.allLinks))
 	for inode := range d.allLinks {
 		if onlyNetNs && inode != netNsInode {
@@ -180,20 +244,8 @@ func (d *DeviceCache) getByKnownIfindexLocked(ifindex int, netNsInode uint32, on
 	sort.Slice(inodes, func(i, j int) bool { return inodes[i] < inodes[j] })
 
 	for _, inode := range inodes {
-		ns, err := d.nscache.Get(inode)
-		if err != nil {
-			continue
-		}
-		for _, dev := range d.allLinks[inode] {
-			if dev.Index != ifindex {
-				continue
-			}
-			return types.Device{
-				Name:    dev.Name,
-				Ifindex: ifindex,
-				NoMac:   interfaceNoMac(dev),
-				NetNs:   ns,
-			}, true
+		if dev, ok := d.deviceFromLinkLocked(inode, ifindex); ok {
+			return dev, true
 		}
 	}
 
