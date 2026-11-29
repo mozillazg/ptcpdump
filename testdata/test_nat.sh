@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_nat.pcapng"
@@ -11,8 +13,8 @@ RNAME="${FILE_PREFIX}_nat.read.txt"
 
 function test_ptcpdump() {
   timeout 60s ${CMD} -c 20 -i any ${PTCPDUMP_EXTRA_ARGS} -v --print -w "${FNAME}" --oneline  \
-    'host 1.1.1.1' | tee "${LNAME}" &
-  sleep 10
+    'host 1.1.1.1' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   docker run --rm alpine:3.18 sh -c 'wget --timeout=10 1.1.1.1 &>/dev/null || true'
   wait
 

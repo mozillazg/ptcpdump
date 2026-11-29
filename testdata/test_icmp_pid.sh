@@ -16,6 +16,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 NS1="icmp_test_ns1"
 NS2="icmp_test_ns2"
 LOCAL_IP="10.34.0.1"
@@ -53,17 +55,12 @@ setup_veth() {
 start_ptcpdump() {
     rm -f "${FNAME}" "${LNAME}"
     timeout 60s "${CMD}" -i "${DEV}1" ${PTCPDUMP_EXTRA_ARGS} --netns "$NS1" -v --print \
-        -w "${FNAME}" --pname ping "icmp and host $PEER_IP" > "${LNAME}" &
+        -w "${FNAME}" --pname ping "icmp and host $PEER_IP" > "${LNAME}" 2>&1 &
     PTCPDUMP_PID=$!
 }
 
 wait_for_capture() {
-    # ptcpdump creates the pcapng file before attaching the hooks
-    for _ in $(seq 1 20); do
-        [ -s "${FNAME}" ] && break
-        sleep 1
-    done
-    sleep 3
+    wait_capture_ready "${LNAME}"
 }
 
 stop_ptcpdump() {

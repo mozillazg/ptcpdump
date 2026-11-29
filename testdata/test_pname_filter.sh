@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_filter_by_pname.pcapng"
@@ -10,8 +12,8 @@ RNAME="${FILE_PREFIX}_filter_by_pname.read.txt"
 
 
 function test_ptcpdump() {
-  timeout 30s ${CMD} -c 6 ${PTCPDUMP_EXTRA_ARGS} -v --pname curl -f -i any --print -w "${FNAME}"  | tee "${LNAME}" &
-  sleep 10
+  timeout 30s ${CMD} -c 6 ${PTCPDUMP_EXTRA_ARGS} -v --pname curl -f -i any --print -w "${FNAME}"  2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   curl -m 10 1.1.1.1 &>/dev/null || true
   wait
 

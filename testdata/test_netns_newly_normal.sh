@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_netns_newly.pcapng"
@@ -40,8 +42,8 @@ trap cleanup EXIT
 function test_ptcpdump_normal() {
   local LNAME="${LNAME}.normal"
   timeout 30s ${CMD} -c 4 -i any ${PTCPDUMP_EXTRA_ARGS} --netns newly -v --print -w "${FNAME}" \
-      'icmp' | tee "${LNAME}" &
-  sleep 10
+      'icmp' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   setup_netns
 
   ping -c 5 1.1.1.1 &>/dev/null || true &

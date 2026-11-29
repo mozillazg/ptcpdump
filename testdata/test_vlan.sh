@@ -13,6 +13,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 NS1="vlan_test_ns1"
 NS2="vlan_test_ns2"
 OUTER_VLAN_ID="100"
@@ -65,19 +67,13 @@ setup_vlan() {
 start_ptcpdump() {
     rm -f "${FNAME}" "${LNAME}"
     timeout 60s "${CMD}" -i "${DEV}1" ${PTCPDUMP_EXTRA_ARGS} --netns "$NS1" -v --print \
-        -w "${FNAME}" "$@" "vlan and tcp and host $PEER_IP" > "${LNAME}" &
+        -w "${FNAME}" "$@" "vlan and tcp and host $PEER_IP" > "${LNAME}" 2>&1 &
     PTCPDUMP_PID=$!
 }
 
 wait_for_capture() {
-    # ptcpdump creates the pcapng file before attaching the hooks
-    for _ in $(seq 1 20); do
-        [ -s "${FNAME}" ] && break
-        sleep 1
-    done
-    sleep 2
+    wait_capture_ready "${LNAME}"
 }
-
 generate_traffic() {
     # Nothing listens on the peer, so every attempt results in a RST.
     # Retry so that a slow ptcpdump startup does not make the test flaky.

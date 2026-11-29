@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_netns.pcapng"
@@ -31,8 +33,8 @@ function setup_netns() {
 function test_ptcpdump_normal() {
   local LNAME="${LNAME}.normal"
   timeout 30s ${CMD} -c 4 -i any ${PTCPDUMP_EXTRA_ARGS} --netns ${NETNS1} --netns ${NETNS2} -v --print -w "${FNAME}" \
-      'icmp and host 192.168.64.2' | tee "${LNAME}" &
-  sleep 10
+      'icmp and host 192.168.64.2' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   ping -c 2 1.1.1.1 &>/dev/null || true &
   ip netns exec ${NETNS1} ping -c 2 192.168.64.2 &>/dev/null || true
   wait

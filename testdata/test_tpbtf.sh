@@ -18,6 +18,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 NS1="tpbtf_test_ns1"
 NS2="tpbtf_test_ns2"
 LOCAL_IP="10.31.0.1"
@@ -67,20 +69,13 @@ start_ptcpdump() {
     shift 2
     rm -f "${fname}" "${lname}"
     timeout 60s "${CMD}" "$@" ${PTCPDUMP_EXTRA_ARGS} --backend tp-btf -v --print \
-        -w "${fname}" "tcp and host $PEER_IP" > "${lname}" &
+        -w "${fname}" "tcp and host $PEER_IP" > "${lname}" 2>&1 &
     PTCPDUMP_PID=$!
 }
 
 wait_for_capture() {
-    local fname="$1"
-    # ptcpdump creates the pcapng file before attaching the hooks
-    for _ in $(seq 1 20); do
-        [ -s "${fname}" ] && break
-        sleep 1
-    done
-    sleep 3
+    wait_capture_ready "$1"
 }
-
 generate_traffic() {
     # one attempt only: the assertions below count the captured packets
     ip netns exec "$NS1" curl -m 2 "http://$PEER_IP/" &>/dev/null || true
@@ -102,7 +97,7 @@ test_single_device_scope() {
     echo "local mac: ${local_mac}, peer mac: ${peer_mac}"
 
     start_ptcpdump "${FNAME}" "${LNAME}" -i "${DEV}1" --netns "$NS1"
-    wait_for_capture "${FNAME}"
+    wait_for_capture "${LNAME}"
     generate_traffic
     stop_ptcpdump
 
@@ -123,7 +118,7 @@ test_single_device_scope() {
 # its own device and network namespace
 test_both_devices_scope() {
     start_ptcpdump "${FNAME2}" "${LNAME2}" -i any --netns "$NS1" --netns "$NS2"
-    wait_for_capture "${FNAME2}"
+    wait_for_capture "${LNAME2}"
     generate_traffic
     stop_ptcpdump
 

@@ -2,6 +2,8 @@
 
 set -ex
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wait_capture.sh"
+
 CMD="$1"
 FILE_PREFIX="/tmp/ptcpdump"
 FNAME="${FILE_PREFIX}_arp.pcapng"
@@ -12,8 +14,8 @@ RNAME="${FILE_PREFIX}_arp.read.txt"
 function test_ptcpdump() {
   which arping || (apt update || true && apt install -y iputils-arping)
   timeout 30s ${CMD} -c 2 -i any -v --print -w "${FNAME}" \
-	  'arp host 1.1.1.1' | tee "${LNAME}" &
-  sleep 10
+	  'arp host 1.1.1.1' 2>&1 | tee "${LNAME}" &
+  wait_capture_ready "${LNAME}"
   arping -w 10 -c 2 1.1.1.1 &>/dev/null || true
   wait
 
