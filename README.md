@@ -256,12 +256,19 @@ ptcpdump supports specifying a particular eBPF technology for packet capture thr
 |-------------------------|---------------------------|----------------------------|-------------------------------|-------------------------|
 | eBPF Program Type       | `BPF_PROG_TYPE_SCHED_CLS` | `BPF_PROG_TYPE_CGROUP_SKB` | `BPF_PROG_TYPE_SOCKET_FILTER` | `BPF_PROG_TYPE_TRACING` |
 | L2 data                 | ✅                         | ❌                          | ✅                             | ✅                       |
+| L3-only devices (tun, WireGuard) | ✅                 | ✅                          | ✅                             | ✅                       |
+| VLAN (802.1Q/QinQ) parsing | ✅                       | ❌                          | ✅                             | ✅                       |
+| Ingress ICMP echo process info | ✅                  | ✅                          | ❌                             | ✅                       |
 | Cross network namespace | ❌                         | ✅                          | ❌                             | ✅                       |
 | Kernel version          | 5.2+                      | 5.2+                       | 5.4+                          | 5.5+                    |
 | cgroup v2               | Recommended               | **Required**               | Recommended                   | Recommended             |
 
 
 If this flag isn't specified, it defaults to `tc`.
+
+Device- and protocol-specific limitations (L3-only devices, VLAN/QinQ
+filters, ingress ICMP attribution, non-Ethernet link types) are documented in
+[Device Support and Known Limitations](docs/content/en/docs/usage/known-limitations.md).
 
 <details>
 
