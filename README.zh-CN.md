@@ -252,6 +252,8 @@ ptcpdump 支持通过 --backend 参数指定使用特定的 eBPF 技术进行抓
 
 该参数未指定时的默认值是 `tc`。
 
+设备与协议相关的限制（L3-only 设备、VLAN/QinQ、ICMP ingress 归属、非以太网链路类型等）见[设备支持与已知限制](docs/content/zh/docs/usage/known-limitations.md)。
+
 
 <p align="right"><a href="#top">🔝</a></p>
 
