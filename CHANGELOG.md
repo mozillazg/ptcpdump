@@ -1,6 +1,19 @@
 # CHANGELOG
 
-## [unreleased](https://github.com/mozillazg/ptcpdump/compare/v0.37.2...HEAD)
+## [unreleased](https://github.com/mozillazg/ptcpdump/compare/v0.38.0...HEAD)
+
+## [v0.38.0](https://github.com/mozillazg/ptcpdump/compare/v0.37.2...v0.38.0) - 2026-11-29
+
+- fix(output): resolve the interface among the attached devices ([#437](https://github.com/mozillazg/ptcpdump/pull/437)) (7e4ef54)
+- docs: document device support and known limitations ([#436](https://github.com/mozillazg/ptcpdump/pull/436)) (896d8c8)
+- test: wait for the capture to be ready instead of fixed sleeps ([#435](https://github.com/mozillazg/ptcpdump/pull/435)) (8d99105)
+- feat(bpf): attribute ingress ICMP echo replies to the local process ([#434](https://github.com/mozillazg/ptcpdump/pull/434)) (56fcf3d)
+- fix(tp-btf): scope events to the selected device and keep the L2 header ([#433](https://github.com/mozillazg/ptcpdump/pull/433)) (7dda656)
+- fix(bpf): support VLAN-tagged packets on L2 devices ([#432](https://github.com/mozillazg/ptcpdump/pull/432)) (23666c1)
+- fix(output): resolve devices in the packet's network namespace ([#431](https://github.com/mozillazg/ptcpdump/pull/431)) (6d5f457)
+- fix(bpf): process info for ingress packets on L3-only devices ([#428](https://github.com/mozillazg/ptcpdump/pull/428)) (8d2566a)
+- fix(btf): support BTF header with layout fields ([#430](https://github.com/mozillazg/ptcpdump/pull/430)) (66c8dda)
+- fix(deps): update module github.com/containerd/containerd/v2 to v2.4.2 [security] ([#425](https://github.com/mozillazg/ptcpdump/pull/425)) (2cb2c83)
 
 ## [v0.37.2](https://github.com/mozillazg/ptcpdump/compare/v0.37.1...v0.37.2) - 2026-11-15
 
