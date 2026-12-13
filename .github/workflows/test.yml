@@ -22,7 +22,7 @@ jobs:
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
       with:
         # renovate: datasource=golang-version depName=golang
-        go-version: '1.27.4'
+        go-version: '1.27.5'
 
     - name: Install Deps
       run: |
@@ -50,7 +50,7 @@ jobs:
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
       with:
         # renovate: datasource=golang-version depName=golang
-        go-version: '1.27.4'
+        go-version: '1.27.5'
 
     - name: Build
       run: make build-via-docker COVERAGE_FLAG='-cover'
@@ -85,7 +85,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           # renovate: datasource=golang-version depName=golang
-          go-version: '1.27.4'
+          go-version: '1.27.5'
 
       - name: Install Deps
         run: |
@@ -354,7 +354,7 @@ jobs:
           path: ptcpdump
 
       - name: Provision LVH VMs
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           test-name: ptcpdump-test
           image-version: ${{ matrix.kernel }}
@@ -379,7 +379,7 @@ jobs:
       
       - name: copy btf file
         if: env.KERNEL_IS_4X == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -394,7 +394,7 @@ jobs:
             # sudo cp $btf_file /var/lib/ptcpdump/btf/vmlinux
 
       - name: Test default (ping)
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_ON_LOOPBACK == 'true'
         with:
           provision: 'false'
@@ -411,7 +411,7 @@ jobs:
       # 4.x kernels have no /sys/kernel/btf/vmlinux, the test falls back to the
       # BTF file copied into the VM above.
       - name: Test BTF header with layout fields
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: matrix.backend == 'tc'
         with:
           provision: 'false'
@@ -423,7 +423,7 @@ jobs:
             bash /host/testdata/test_btf_layout_header.sh /host/ptcpdump/ptcpdump
 
       - name: Test base (curl)
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_COMMON == 'true'
         with:
           provision: 'false'
@@ -435,7 +435,7 @@ jobs:
             bash /host/testdata/test_base.sh /host/ptcpdump/ptcpdump
 
       - name: Test parent info
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_COMMON == 'true'
         with:
           provision: 'false'
@@ -447,7 +447,7 @@ jobs:
             bash /host/testdata/test_parent_info.sh /host/ptcpdump/ptcpdump
 
       - name: Test filter by process name
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_COMMON == 'true'
         with:
           provision: 'false'
@@ -459,7 +459,7 @@ jobs:
             bash /host/testdata/test_pname_filter.sh /host/ptcpdump/ptcpdump
 
       - name: Test filter by process id
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_COMMON == 'true'
         with:
           provision: 'false'
@@ -471,7 +471,7 @@ jobs:
             bash /host/testdata/test_pid_filter.sh /host/ptcpdump/ptcpdump
 
       - name: Test read pcap file
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_ON_LOOPBACK == 'true'
         with:
           provision: 'false'
@@ -483,7 +483,7 @@ jobs:
             bash /host/testdata/test_read_pcap.sh /host/ptcpdump/ptcpdump
 
       - name: Test write pcap file
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_ON_LOOPBACK == 'true'
         with:
           provision: 'false'
@@ -495,7 +495,7 @@ jobs:
             bash /host/testdata/test_write_pcap.sh /host/ptcpdump/ptcpdump
 
       - name: Test write to stdout
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_ON_LOOPBACK == 'true'
         with:
           provision: 'false'
@@ -507,7 +507,7 @@ jobs:
             bash /host/testdata/test_write_stdout.sh /host/ptcpdump/ptcpdump
 
       - name: Test exist connections
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_COMMON == 'true'
         with:
           provision: 'false'
@@ -520,7 +520,7 @@ jobs:
 
       - name: Test arp and icmp
         if: env.RUN_ARP == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -536,7 +536,7 @@ jobs:
 
       - name: Test tun interface
         if: env.RUN_TUN == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -550,7 +550,7 @@ jobs:
 
       - name: Test wireguard interface
         if: ${{ !startsWith(matrix.kernel, '4.') && !startsWith(matrix.kernel, '5.') }}
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -562,7 +562,7 @@ jobs:
 
       - name: Test vlan interface
         if: env.RUN_VLAN == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -574,7 +574,7 @@ jobs:
 
       - name: Test tp_btf device scope and L2 header
         if: env.RUN_TPBTF == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -586,7 +586,7 @@ jobs:
 
       - name: Test netns
         if: env.RUN_NETNS == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -598,7 +598,7 @@ jobs:
 
       - name: Test netns newly (normal)
         if: env.RUN_NETNS == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -610,7 +610,7 @@ jobs:
 
       - name: Test netns newly (exec)
         if: env.RUN_NETNS == 'true'
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -621,7 +621,7 @@ jobs:
             bash /host/testdata/retry.sh 3 bash /host/testdata/test_netns_newly_exec.sh /host/ptcpdump/ptcpdump
 
       - name: Test run sub program
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_COMMON == 'true'
         with:
           provision: 'false'
@@ -634,7 +634,7 @@ jobs:
             bash /host/testdata/test_sub_curl_domain_program.sh /host/ptcpdump/ptcpdump
 
       - name: Test NAT
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_ON_LOOPBACK == 'true'
         with:
           provision: 'false'
@@ -646,7 +646,7 @@ jobs:
             bash /host/testdata/retry.sh 8 bash /host/testdata/test_nat.sh /host/ptcpdump/ptcpdump
 
       - name: Test rotate
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         if: env.RUN_ROTATE == 'true'
         with:
           provision: 'false'
@@ -668,7 +668,7 @@ jobs:
       - name: Test go tls keylog (unstripped)
         if: false
         # if: ${{ (!startsWith(matrix.kernel, '5.4')) && (!startsWith(matrix.kernel, '4.')) && (!startsWith(matrix.backend, 'tp')) }}
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -685,7 +685,7 @@ jobs:
       - name: Test go tls keylog (PIE)
         if: false
         # if: ${{ (!startsWith(matrix.kernel, '5.4')) && (!startsWith(matrix.kernel, '4.')) && (!startsWith(matrix.backend, 'tp')) }}
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -702,7 +702,7 @@ jobs:
       - name: Test go tls keylog (stripped)
         if: false
         # if: ${{ (!startsWith(matrix.kernel, '5.4')) && (!startsWith(matrix.kernel, '4.')) && (!startsWith(matrix.backend, 'tp')) }}
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
@@ -719,7 +719,7 @@ jobs:
       - name: Test go tls keylog (stripped + PIE)
         if: false
         # if: ${{ (!startsWith(matrix.kernel, '5.4')) && (!startsWith(matrix.kernel, '4.')) && (!startsWith(matrix.backend, 'tp')) }}
-        uses: cilium/little-vm-helper@e249f34602b03d331320955be94cbaa2cc4fb6a8 # v0.0.29
+        uses: cilium/little-vm-helper@fc2d453af4bd06dabf69db583d5dcf1df7918928 # v0.0.35
         with:
           provision: 'false'
           cmd: |
