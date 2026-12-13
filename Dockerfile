@@ -1,5 +1,5 @@
 # .github/build.Dockerfile
-FROM quay.io/ptcpdump/develop:20261115.145342@sha256:c5d093a9f4b96930f9957cf0f935ebf8f2948333be25ea3f59bfb414786eb1df AS build
+FROM quay.io/ptcpdump/develop:20261213.030555@sha256:0828a6a504d7f9b5bb7c7334e03448840b60f3daad373476b13dab49f103f1da AS build
 WORKDIR /app
 COPY . .
 RUN make build
