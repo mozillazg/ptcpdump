@@ -7,6 +7,7 @@ package common
 //  - linux (amd64, arm)
 //  - freebsd (amd64)
 //  - windows (amd64)
+//  - aix (ppc64)
 
 import (
 	"bufio"
@@ -279,6 +280,17 @@ func mustParseFloat64(val string) float64 {
 	return vv
 }
 
+// FieldsSpaceTab splits s around runs of ' ' and '\t' only. Use it instead of
+// strings.Fields for lines whose fields may hold a process name or a path.
+// The kernel (mountinfo) and lsof escape space and tab there, but print other
+// whitespace such as '\v', '\r' or U+00A0 as is. strings.Fields would split
+// on those too.
+func FieldsSpaceTab(s string) []string {
+	return strings.FieldsFunc(s, func(r rune) bool {
+		return r == ' ' || r == '\t'
+	})
+}
+
 // StringsHas checks the target string slice contains src or not
 func StringsHas(target []string, src string) bool {
 	for _, t := range target {
@@ -305,7 +317,7 @@ func IntContains(target []int, src int) bool {
 // This method is used only for debugging platform dependent code.
 func attributes(m any) map[string]reflect.Type {
 	typ := reflect.TypeOf(m)
-	if typ.Kind() == reflect.Ptr {
+	if typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
 
@@ -442,7 +454,7 @@ func HostRootWithContext(ctx context.Context, combineWith ...string) string {
 }
 
 // getSysctrlEnv sets LC_ALL=C in a list of env vars for use when running
-// sysctl commands (see DoSysctrl).
+// sysctl commands.
 func getSysctrlEnv(env []string) []string {
 	foundLC := false
 	for i, line := range env {
@@ -463,4 +475,12 @@ func Round(val float64, n int) float64 {
 	pow10 := math.Pow(10, float64(n))
 	// Multiply the value by pow10, round it, then divide it by pow10
 	return math.Round(val*pow10) / pow10
+}
+
+func TimeSince(ts uint64) uint64 {
+	return uint64(time.Now().Unix()) - ts
+}
+
+func TimeSinceMillis(ts uint64) uint64 {
+	return uint64(time.Now().UnixMilli()) - ts
 }
